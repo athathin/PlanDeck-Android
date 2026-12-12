@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- long-press the app icon -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="quick" android:enabled="true" android:icon="@drawable/shortcut_quick" android:shortcutShortLabel="@string/shortcut_quick">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.athathin.plandeck" android:targetClass="com.athathin.plandeck.MainActivity">
+            <extra android:name="add" android:value="quick" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="task" android:enabled="true" android:icon="@drawable/shortcut_task" android:shortcutShortLabel="@string/shortcut_task">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.athathin.plandeck" android:targetClass="com.athathin.plandeck.MainActivity">
+            <extra android:name="add" android:value="task" />
+            <extra android:name="page" android:value="tasks" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="event" android:enabled="true" android:icon="@drawable/shortcut_event" android:shortcutShortLabel="@string/shortcut_event">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.athathin.plandeck" android:targetClass="com.athathin.plandeck.MainActivity">
+            <extra android:name="add" android:value="event" />
+            <extra android:name="page" android:value="calendar" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="note" android:enabled="true" android:icon="@drawable/shortcut_note" android:shortcutShortLabel="@string/shortcut_note">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.athathin.plandeck" android:targetClass="com.athathin.plandeck.MainActivity">
+            <extra android:name="add" android:value="note" />
+            <extra android:name="page" android:value="notes" />
+        </intent>
+    </shortcut>
+</shortcuts>
