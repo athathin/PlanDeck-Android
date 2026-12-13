@@ -27,7 +27,16 @@ object Pd {
 object Palette {
     val names = listOf("Purple", "Blue", "Teal", "Green", "Yellow", "Orange", "Red", "Pink", "Gray")
 
-    fun strong(name: String): Int = when (name) {
+    /** A color of the user's own, picked on the PC: "#RRGGBB". */
+    fun isCustom(name: String) = name.length == 7 && name[0] == '#' && name.drop(1).all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }
+
+    /** A custom color's dark tint: a fifth of it over the app's dark background (as the PC's Palette.cs). */
+    private fun darken(hex: String): Int {
+        fun c(at: Int, bg: Int) = Math.round(hex.substring(at, at + 2).toInt(16) * 0.22 + bg * 0.78).toInt()
+        return (0xFF shl 24) or (c(1, 0x1A) shl 16) or (c(3, 0x1B) shl 8) or c(5, 0x24)
+    }
+
+    fun strong(name: String): Int = if (isCustom(name)) (0xFF000000 or name.drop(1).toLong(16)).toInt() else when (name) {
         "Blue" -> 0xFF4C8DFF
         "Teal" -> 0xFF2EC4B6
         "Green" -> 0xFF3DD68C
@@ -39,7 +48,7 @@ object Palette {
         else -> 0xFF7C5CFF
     }.toInt()
 
-    fun tint(name: String): Int = when (name) {
+    fun tint(name: String): Int = if (isCustom(name)) darken(name) else when (name) {
         "Blue" -> 0xFF1E2A44
         "Teal" -> 0xFF1B3533
         "Green" -> 0xFF1D3527

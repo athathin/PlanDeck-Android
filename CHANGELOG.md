@@ -3,6 +3,10 @@
 What changed in each version of PlanDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › Updates).
 
+## 0.1.1 (13 Dec 2026)
+
+- Notes and events in a color of your own (picked on the PC) show in that color instead of purple.
+
 ## 0.1.0 (13 Dec 2026)
 
 The first release on GitHub. Version numbers start again from 0.1.0 here.
