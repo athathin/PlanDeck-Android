@@ -3,6 +3,12 @@
 What changed in each version of PlanDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › System).
 
+## 0.2.1 (19 Dec 2026)
+
+- **Custom reminders**: "Custom…" in an event's reminder list sets one of your own, so many minutes, hours, days or weeks
+  before (an all-day event: so many days before, at a time of your choice). They sync with PlanDeck on the PC.
+- An all-day event's reminder two or more days before showed as "The day before"; it now says how many days.
+
 ## 0.2.0 (19 Dec 2026)
 
 - **Light theme**: Settings › Appearance › Dark, Light or Follow the phone. Notes and events get light colors too.

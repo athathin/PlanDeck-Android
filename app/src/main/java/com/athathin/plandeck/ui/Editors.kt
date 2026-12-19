@@ -70,6 +70,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,6 +79,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.athathin.plandeck.Editing
 import com.athathin.plandeck.MainViewModel
 import com.athathin.plandeck.data.CalEvent
+import com.athathin.plandeck.data.CustomRemind
 import com.athathin.plandeck.data.Frequency
 import com.athathin.plandeck.data.PlanAnswer
 import com.athathin.plandeck.data.Repeat
@@ -168,6 +170,61 @@ private fun TimeDialog(initial: LocalTime, onPick: (LocalTime) -> Unit, onDismis
         confirmButton = { TextButton(onClick = { onPick(LocalTime.of(state.hour, state.minute)); onDismiss() }) { Text("OK") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/** "Custom…" in the reminder list (not a real number of minutes). */
+private const val CUSTOM = Int.MIN_VALUE
+
+/** A reminder of one's own: so many minutes/hours/days/weeks before, or for an all-day event, so many days before at a time. */
+@Composable
+private fun CustomRemindDialog(current: Int?, allDay: Boolean, onPick: (Int) -> Unit, onDismiss: () -> Unit) {
+    val (startDays, startAt) = CustomRemind.splitAllDay(current ?: -540)
+    val (startAmount, startUnit) = CustomRemind.split(if (current != null && current > 0) current else 15)
+    var amount by remember { mutableStateOf((if (allDay) startDays else startAmount).toString()) }
+    var unit by remember { mutableStateOf(startUnit) }
+    var at by remember { mutableStateOf(startAt) }
+    var unitOpen by remember { mutableStateOf(false) }
+    var pickTime by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = Pd.Panel,
+        title = { Text("Custom reminder") },
+        text = {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(amount, { amount = it.filter(Char::isDigit).take(4); problem = null }, singleLine = true,
+                                      keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.width(76.dp))
+                    if (allDay) {
+                        Text("days before, at", color = Pd.Text, modifier = Modifier.padding(horizontal = 8.dp))
+                        TextButton(onClick = { pickTime = true }) { Text(Text.time(at), fontSize = 15.sp) }
+                    } else {
+                        Box {
+                            TextButton(onClick = { unitOpen = true }) { Text(CustomRemind.units[unit].first + " ▾", fontSize = 15.sp) }
+                            DropdownMenu(expanded = unitOpen, onDismissRequest = { unitOpen = false }) {
+                                CustomRemind.units.forEachIndexed { i, (name, _) -> DropdownMenuItem(text = { Text(name) }, onClick = { unit = i; unitOpen = false; problem = null }) }
+                            }
+                        }
+                        Text("before", color = Pd.Text)
+                    }
+                }
+                if (allDay) Text("0 days before is on the day itself.", color = Pd.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+                problem?.let { Text(it, color = Pd.Bad, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp)) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val n = amount.toIntOrNull()
+                val minutes = n?.let { if (allDay) it.toLong() * 1440 else it.toLong() * CustomRemind.units[unit].second }
+                when {
+                    n == null -> problem = "Type a whole number, like 3."
+                    minutes!! > CustomRemind.MAX_MINUTES -> problem = "A reminder can be up to a year before."
+                    else -> { onPick(if (allDay) CustomRemind.allDay(n, at) else minutes.toInt()); onDismiss() }
+                }
+            }) { Text("Set") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+    if (pickTime) TimeDialog(at, { at = it }) { pickTime = false }
 }
 
 /** The repeat choices for something on [day], with the current rule kept when it is one the list doesn't have. */
@@ -355,9 +412,10 @@ fun EventEditor(vm: MainViewModel, editing: Editing.Event) {
             if (!allDay) TextButton(onClick = { pick = "endTime" }) { Text(Text.time(end), fontSize = 15.sp) }
         }
         Choice("Repeat", Repeats.describe(repeat), repeatOptions(start.toLocalDate(), repeat)) { repeat = it }
-        val reminders: List<Pair<String, Int?>> = if (allDay) listOf(null, -540, -480, -420, 360, 420).map { Text.remind(it, true) to it }
-                                                  else listOf(null, 0, 5, 10, 15, 30, 60, 120, 1440).map { Text.remind(it, false) to it }
-        Choice("Reminder", Text.remind(remind, allDay), reminders) { remind = it }
+        val reminders: List<Pair<String, Int?>> = (if (allDay) listOf(null, -540, -480, -420, 360, 420).map { Text.remind(it, true) to it }
+                                                   else listOf(null, 0, 5, 10, 15, 30, 60, 120, 1440).map { Text.remind(it, false) to it }) +
+                                                  ("Custom…" to CUSTOM)
+        Choice("Reminder", Text.remind(remind, allDay), reminders) { if (it == CUSTOM) pick = "remind" else remind = it }
         HorizontalDivider(color = Pd.Line, modifier = Modifier.padding(vertical = 4.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             for (name in Palette.names) Box(
@@ -385,6 +443,7 @@ fun EventEditor(vm: MainViewModel, editing: Editing.Event) {
             val length = Duration.between(start, end)
             start = start.toLocalDate().atTime(t); end = start.plus(length)
         }) { pick = null }
+        "remind" -> CustomRemindDialog(remind, allDay, { remind = it }) { pick = null }
         "endTime" -> TimeDialog(end.toLocalTime(), { t ->
             end = end.toLocalDate().atTime(t)
             if (end < start) end = end.plusDays(1)

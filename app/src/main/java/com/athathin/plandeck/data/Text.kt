@@ -62,8 +62,9 @@ object Text {
     fun remind(minutes: Int?, allDay: Boolean): String = when {
         minutes == null -> "No reminder"
         allDay && minutes <= 0 -> "On the day at " + time(LocalTime.MIDNIGHT.plusMinutes((-minutes).toLong()))
-        allDay -> "The day before at " + time(LocalTime.MIDNIGHT.minusMinutes(minutes.toLong()))
+        allDay -> CustomRemind.splitAllDay(minutes).let { (days, at) -> (if (days == 1) "The day before at " else "$days days before at ") + time(at) }
         minutes == 0 -> "At the start"
+        minutes % 10080 == 0 -> (minutes / 10080).let { if (it == 1) "1 week before" else "$it weeks before" }
         minutes % 1440 == 0 -> (minutes / 1440).let { if (it == 1) "1 day before" else "$it days before" }
         minutes % 60 == 0 -> (minutes / 60).let { if (it == 1) "1 hour before" else "$it hours before" }
         else -> "$minutes minutes before"
