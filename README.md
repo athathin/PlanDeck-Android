@@ -12,7 +12,7 @@
   <a href="https://github.com/athathin/AppDeck#the-deck-apps">The Deck apps</a>
 </p>
 
-<p align="center"><img src="docs/screenshots/calendar.png" width="240" alt="Calendar"> <img src="docs/screenshots/updates.png" width="240" alt="Updates"></p>
+<p align="center"><img src="docs/screenshots/calendar.png" width="240" alt="Calendar"> <img src="docs/screenshots/updates.png" width="240" alt="Settings › System"></p>
 
 PlanDeck for Android keeps your notes, tasks and calendar on the phone, with widgets and reminders. It works on its own, or connected to PlanDeck on your PC: then both have the same plan, synced over your home Wi-Fi (encrypted), and the phone keeps a copy for when you're out.
 
@@ -21,7 +21,7 @@ PlanDeck for Android keeps your notes, tasks and calendar on the phone, with wid
 | Feature | Preview |
 | :-- | :-- |
 | **Calendar**<br>Month, week and year, with holidays and your events. | <a href="docs/screenshots/calendar.png"><img src="docs/screenshots/calendar.png" width="240" alt="Calendar"></a> |
-| **Updates**<br>Settings › Updates: installs new versions by itself, Check now, and the release notes. | <a href="docs/screenshots/updates.png"><img src="docs/screenshots/updates.png" width="240" alt="Updates"></a> |
+| **Settings**<br>Laid out like every Deck app's, with a light theme (Appearance) and Settings › System: updates by itself, Check now, the release notes, and Uninstall. | <a href="docs/screenshots/updates.png"><img src="docs/screenshots/updates.png" width="240" alt="Settings › System"></a> |
 
 ## Everything it does
 
@@ -39,7 +39,7 @@ PlanDeck for Android keeps your notes, tasks and calendar on the phone, with wid
 
 ## Updates
 
-PlanDeck keeps itself up to date from this page's releases (**Settings › Updates**, on by default): once a day, when it opens, it downloads the latest release and hands it to Android's installer, which may ask you to confirm. After an update the **release notes** show what changed, once (*Don't show again* turns that off; Settings shows them any time). [Report a bug, request a feature, or share a thought](https://github.com/athathin/PlanDeck-Android/issues/new/choose).
+PlanDeck keeps itself up to date from this page's releases (**Settings › System**, on by default): once a day, when it opens, it downloads the latest release and hands it to Android's installer, which may ask you to confirm. After an update the **release notes** show what changed, once (*Don't show again* turns that off; Settings shows them any time). [Report a bug, request a feature, or share a thought](https://github.com/athathin/PlanDeck-Android/issues/new/choose).
 
 ## Build from source
 

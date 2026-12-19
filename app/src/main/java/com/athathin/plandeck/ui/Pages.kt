@@ -347,7 +347,7 @@ private fun SmallMonth(month: YearMonth, busy: Map<LocalDate, Int>, today: Local
                                 .clickable { onDay(day) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(n.toString(), fontSize = 9.5.sp, color = if (isToday || count > 0) Color.White else Pd.Muted,
+                            Text(n.toString(), fontSize = 9.5.sp, color = if (isToday) Color.White else if (count > 0) Pd.Text else Pd.Muted,
                                  fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal)
                         }
                     }

@@ -1,7 +1,14 @@
 # Changelog
 
 What changed in each version of PlanDeck. The newest version is always on the
-[releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › Updates).
+[releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › System).
+
+## 0.2.0 (19 Dec 2026)
+
+- **Light theme**: Settings › Appearance › Dark, Light or Follow the phone. Notes and events get light colors too.
+- **New Settings**, laid out like every Deck app's: PC, Reminders, Calendar and Backup, then Appearance, System
+  (updates, uninstall) and Support.
+- **Uninstall** in Settings › System: Android asks before anything is removed.
 
 ## 0.1.1 (13 Dec 2026)
 

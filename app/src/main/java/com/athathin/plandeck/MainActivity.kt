@@ -1,6 +1,7 @@
 package com.athathin.plandeck
 
 import com.athathin.plandeck.updates.UpdateColors
+import com.athathin.plandeck.updates.Look
 import com.athathin.plandeck.updates.Updates
 import com.athathin.plandeck.updates.UpdatesHost
 import android.Manifest
@@ -81,7 +82,8 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) handle(intent)
-        Updates.init(this, "PlanDeck", UpdateColors(Pd.Background, Pd.Panel, Pd.Line, Pd.Text, Pd.Muted, Pd.Accent))
+        Look.init(this)
+        Updates.init(this, "PlanDeck", selfUpdate = true) { UpdateColors(Pd.Background, Pd.Panel, Pd.Line, Pd.Text, Pd.Muted, Pd.Accent) }
         setContent {
             PlanDeckTheme {
                 UpdatesHost()

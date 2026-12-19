@@ -1,15 +1,8 @@
 package com.athathin.plandeck.ui
 
-import android.app.AlarmManager
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -21,10 +14,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.StickyNote2
 import androidx.compose.material.icons.filled.Add
@@ -35,22 +26,18 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -64,20 +51,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.athathin.plandeck.Alarms
 import com.athathin.plandeck.Connection
 import com.athathin.plandeck.Editing
-import com.athathin.plandeck.MainActivity
 import com.athathin.plandeck.MainViewModel
 import com.athathin.plandeck.Page
 import com.athathin.plandeck.data.Note
-import java.text.DateFormat
 import java.time.LocalDate
-import java.util.Date
 
 /** The paired app: the page, the bar of pages below, the editor on top. */
 @Composable
@@ -131,7 +113,12 @@ fun PlanScreen(vm: MainViewModel) {
         is Editing.NoteText -> NoteEditor(vm, e)
         null -> {}
     }
-    if (vm.showSettings) SettingsDialog(vm)
+    // Settings over the whole app (taps don't go through), with the messages at the bottom shown there too
+    if (vm.showSettings) Box(Modifier.fillMaxSize().background(Pd.Background).clickable(interactionSource = null, indication = null) {}
+                                 .windowInsetsPadding(WindowInsets.safeDrawing)) {
+        SettingsScreen(vm)
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+    }
     vm.quickAdd?.let { QuickAddDialog(vm, it) }
     if (vm.showSearch) SearchDialog(vm)
 }
@@ -196,79 +183,6 @@ private fun AddButton(vm: MainViewModel) {
 @Composable
 private fun MenuItem(text: String, icon: ImageVector, onClick: () -> Unit) =
     DropdownMenuItem(text = { Text(text) }, leadingIcon = { Icon(icon, contentDescription = null) }, onClick = onClick)
-
-@Composable
-private fun SettingsDialog(vm: MainViewModel) {
-    val context = LocalContext.current
-    val pending by vm.pendingCount.collectAsState()
-    var confirmUnpair by remember { mutableStateOf(false) }
-    val notifications = Alarms.canNotify(context)
-    val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
-
-    AlertDialog(
-        onDismissRequest = { vm.showSettings = false },
-        containerColor = Pd.Panel,
-        title = { Text("PlanDeck") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("PC", fontWeight = FontWeight.SemiBold, color = Pd.Text)
-                val pc = vm.pc?.name
-                if (pc == null) {
-                    Text("Your plan is kept on this phone. Connect to PlanDeck on your PC to have the same notes, tasks and calendar on both.",
-                         color = Pd.Muted, fontSize = 13.sp)
-                    OutlinedButton(onClick = { vm.showSettings = false; vm.showPairing = true }) { Text("Connect to a PC") }
-                } else {
-                    Text(
-                        when (vm.connection) {
-                            Connection.Online -> "Connected to PlanDeck on $pc."
-                            Connection.Connecting -> "Connecting to PlanDeck on $pc…"
-                            Connection.Offline -> "Can't reach PlanDeck on $pc. Everything still works here; changes go to the PC the next time the phone is on the same Wi-Fi."
-                        },
-                        color = Pd.Text, fontSize = 14.sp,
-                    )
-                    vm.lastSync?.let { Text("Last in step: " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(it)), color = Pd.Muted, fontSize = 13.sp) }
-                    if (pending > 0) Text("$pending change${if (pending == 1) "" else "s"} waiting to be sent.", color = Pd.Star, fontSize = 13.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { vm.syncNow() }) { Text("Sync now") }
-                        TextButton(onClick = { confirmUnpair = true }) { Text("Disconnect", color = Pd.Bad) }
-                    }
-                }
-                HorizontalDivider(color = Pd.Line)
-                Text("Reminders", fontWeight = FontWeight.SemiBold, color = Pd.Text)
-                if (notifications) Text("Notifications are on: reminders come at their time, also with the PC off.", color = Pd.Muted, fontSize = 13.sp)
-                else {
-                    Text("Notifications are off, so reminders can't show.", color = Pd.Bad, fontSize = 13.sp)
-                    OutlinedButton(onClick = { (context as? MainActivity)?.requestNotifications() }) { Text("Turn on notifications") }
-                }
-                if (!exact) {
-                    Text("Reminders may come a few minutes late. Allow alarms for exact times.", color = Pd.Star, fontSize = 13.sp)
-                    OutlinedButton(onClick = {
-                        context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)))
-                    }) { Text("Allow exact alarms") }
-                }
-                Text("Widgets: long-press the home screen › Widgets › PlanDeck (Today, Tasks, Note). Long-press the app icon for quick add, a new task or a new event.",
-                     color = Pd.Muted, fontSize = 13.sp)
-                MoreSettings(vm)
-                com.athathin.plandeck.updates.UpdatesSection()
-            }
-        },
-        confirmButton = { TextButton(onClick = { vm.showSettings = false }) { Text("Close") } },
-    )
-
-    if (confirmUnpair) AlertDialog(
-        onDismissRequest = { confirmUnpair = false },
-        containerColor = Pd.Panel,
-        title = { Text("Disconnect from ${vm.pc?.name ?: "the PC"}?") },
-        text = {
-            Text(
-                "The phone keeps your plan and goes on on its own; changes stop going between the phone and the PC." +
-                    if (pending > 0) " $pending change${if (pending == 1) " hasn't" else "s haven't"} reached the PC yet: it stays here only." else "",
-            )
-        },
-        confirmButton = { TextButton(onClick = { confirmUnpair = false; vm.unpair() }) { Text("Disconnect", color = Pd.Bad) } },
-        dismissButton = { TextButton(onClick = { confirmUnpair = false }) { Text("Cancel") } },
-    )
-}
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, color: Color = Pd.AccentSoft) =
