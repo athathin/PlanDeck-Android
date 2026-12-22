@@ -77,6 +77,10 @@ class LogicTest {
         assertEquals(3, Repeats.starts(at("2026-12-01T08:00"), Repeat(Frequency.DAILY, until = LocalDate.of(2026, 12, 3))).count())
         assertEquals(5, Repeats.starts(at("2026-12-01T08:00"), Repeat(Frequency.DAILY, count = 5), at("2027-01-01T00:00")).count())
         assertNull(Repeats.nextDue(LocalDate.of(2026, 12, 3), Repeat(Frequency.DAILY, until = LocalDate.of(2026, 12, 3))))
+        assertNull(Repeats.nextDue(LocalDate.of(2026, 12, 3), Repeat(Frequency.DAILY, count = 1)))
+        // an every-Thursday task put off to Friday comes back the next Thursday, not the one after
+        val due = Repeats.nextDue(LocalDate.of(2026, 12, 4), Repeat(Frequency.WEEKLY, days = listOf(4)))
+        assertEquals(LocalDate.of(2026, 12, 10), due)
     }
 
     @Test

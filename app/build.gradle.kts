@@ -13,8 +13,8 @@ android {
         applicationId = "com.athathin.plandeck"
         minSdk = 26          // Android 8.0
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.2.1"
+        versionCode = 9
+        versionName = "0.2.2"
     }
 
     buildTypes {

@@ -3,6 +3,12 @@
 What changed in each version of PlanDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › System).
 
+## 0.2.2 (22 Dec 2026)
+
+Fixed:
+- A repeating task put off to a later day (an every-Monday task moved to Wednesday) skipped a week when it was done: it now comes back on
+  the next Monday.
+
 ## 0.2.1 (19 Dec 2026)
 
 - **Custom reminders**: "Custom…" in an event's reminder list sets one of your own, so many minutes, hours, days or weeks

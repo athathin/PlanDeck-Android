@@ -93,8 +93,13 @@ object Repeats {
         return list
     }
 
-    /** The next due day of a repeating task after [due] (null when the rule has ended). */
-    fun nextDue(due: LocalDate, rule: Repeat): LocalDate? = starts(due.atStartOfDay(), rule).drop(1).firstOrNull()?.toLocalDate()
+    /**
+     * The next due day of a repeating task after [due] (null when the rule has ended). [due] may be off the rule (an every-Monday
+     * task put off to Wednesday): the next Monday then.
+     */
+    fun nextDue(due: LocalDate, rule: Repeat): LocalDate? =
+        if (rule.count != null && rule.count <= 1) null
+        else starts(due.atStartOfDay(), rule).map { it.toLocalDate() }.firstOrNull { it > due }
 
     /** The nth (1..5, or -1 = last) [day] of a month, or null when there isn't one. */
     fun nthWeekday(month: YearMonth, day: DayOfWeek, nth: Int): LocalDate? {
