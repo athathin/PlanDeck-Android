@@ -3,6 +3,12 @@
 What changed in each version of PlanDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › System).
 
+## 0.2.3 (22 Dec 2026)
+
+Fixed:
+- A search that is open shows changes that arrive from the PC.
+- The + button always uses the lists as they are now.
+
 ## 0.2.2 (22 Dec 2026)
 
 Fixed:

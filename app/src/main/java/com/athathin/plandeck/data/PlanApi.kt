@@ -5,7 +5,6 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.SocketTimeoutException
-import java.net.URLEncoder
 import java.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,8 +36,6 @@ class PlanApi(private val pc: SavedPc, private val onHostsChanged: (List<String>
     suspend fun unpair() {
         call("/api/unpair", "{}", http)
     }
-
-    private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
     private suspend fun call(path: String, body: String?, client: OkHttpClient): String = withContext(Dispatchers.IO) {
         try {

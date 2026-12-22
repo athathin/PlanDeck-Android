@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -142,7 +143,7 @@ fun QuickAddDialog(vm: MainViewModel, initial: String) {
 @Composable
 fun SearchDialog(vm: MainViewModel) {
     var query by remember { mutableStateOf("") }
-    val plan = vm.plan.value
+    val plan by vm.plan.collectAsState()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val q = query.trim()

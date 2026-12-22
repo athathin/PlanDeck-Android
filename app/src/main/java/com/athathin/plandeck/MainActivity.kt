@@ -122,10 +122,9 @@ class MainActivity : FragmentActivity() {
     }
 
     fun requestNotifications() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) && Repo.get(this).notificationsAsked && !Alarms.canNotify(this))
-            openNotificationSettings()
-        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else openNotificationSettings()
+        val refused = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||   // (older Android has no question to ask)
+            (!shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) && Repo.get(this).notificationsAsked && !Alarms.canNotify(this))
+        if (refused) openNotificationSettings() else askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     private fun openNotificationSettings() {

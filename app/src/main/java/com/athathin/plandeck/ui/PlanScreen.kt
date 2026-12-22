@@ -155,8 +155,7 @@ private fun StatusChip(vm: MainViewModel, pending: Int) {
 @Composable
 private fun AddButton(vm: MainViewModel) {
     var menu by remember { mutableStateOf(false) }
-    val plan = vm.plan.value
-    fun task() { vm.editing = com.athathin.plandeck.Editing.Task(newTask(plan, vm.taskList), isNew = true) }
+    fun task() { vm.editing = com.athathin.plandeck.Editing.Task(newTask(vm.plan.value, vm.taskList), isNew = true) }   // (the plan as it is when tapped)
     fun event(day: LocalDate = LocalDate.now()) { vm.editing = com.athathin.plandeck.Editing.Event(newEvent(day), isNew = true) }
     fun note() { vm.editing = com.athathin.plandeck.Editing.NoteText(Note(), isNew = true) }
     Box {
