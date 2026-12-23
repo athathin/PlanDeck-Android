@@ -23,6 +23,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -112,7 +113,7 @@ private fun RemindersPage() {
     val notifications = Alarms.canNotify(context)
     val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || context.getSystemService(AlarmManager::class.java)?.canScheduleExactAlarms() == true
     var morningOn by remember { mutableStateOf(repo.morningOn) }
-    var morningAt by remember { mutableStateOf(repo.morningAt) }
+    var morningAt by remember { mutableIntStateOf(repo.morningAt) }
     var pickTime by remember { mutableStateOf(false) }
 
     Kit.Heading("Reminders")

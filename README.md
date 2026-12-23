@@ -27,7 +27,7 @@ PlanDeck for Android keeps your notes, tasks and calendar on the phone, with wid
 
 - **Today**, **calendar**, **tasks** and **notes**, the same as on the PC.
 - **Reminders** at their time, also with the PC off.
-- **Widgets**: Today, Tasks and a Note; long-press the icon for quick add.
+- **Widgets**: Today, Tasks, a Note, and a row of Add buttons; long-press the icon for quick add.
 - **Quick add** in plain words ("pay rent friday", "call Nick tomorrow 5pm").
 - **Connect to a PC** (optional): pairing by QR code, home network only, changes made away from home sent later.
 

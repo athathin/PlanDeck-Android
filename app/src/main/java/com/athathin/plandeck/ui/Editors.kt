@@ -60,6 +60,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -205,7 +206,7 @@ private fun CustomRemindDialog(current: Int?, allDay: Boolean, onPick: (Int) -> 
     val (startDays, startAt) = CustomRemind.splitAllDay(current ?: -540)
     val (startAmount, startUnit) = CustomRemind.split(if (current != null && current > 0) current else 15)
     var amount by remember { mutableStateOf((if (allDay) startDays else startAmount).toString()) }
-    var unit by remember { mutableStateOf(startUnit) }
+    var unit by remember { mutableIntStateOf(startUnit) }
     var at by remember { mutableStateOf(startAt) }
     var unitOpen by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }

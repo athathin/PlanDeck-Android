@@ -95,29 +95,28 @@ object Widgets {
         return if (parts.isEmpty()) "" else "  ·  " + parts.joinToString(", ")
     }
 
-    private fun open(context: Context, page: String, add: String?, code: Int): PendingIntent =
+    /** Opens the app on [page], adding [add]. Extras don't keep pending intents apart: [code] or [action] must. */
+    internal fun open(context: Context, page: String?, add: String?, code: Int, action: String? = null): PendingIntent =
         PendingIntent.getActivity(
             context, code,
-            Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_PAGE, page).putExtra(MainActivity.EXTRA_ADD, add)
+            Intent(context, MainActivity::class.java).setAction(action).putExtra(MainActivity.EXTRA_PAGE, page).putExtra(MainActivity.EXTRA_ADD, add)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 }
 
-class TodayWidget : AppWidgetProvider() {
+/** A widget drawn from the plan. */
+abstract class PlanWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = Widgets.draw(context)
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = Widgets.draw(context)
 }
 
-class NoteWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = Widgets.draw(context)
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = Widgets.draw(context)
+class TodayWidget : PlanWidget()
+
+class TasksWidget : PlanWidget()
+
+class NoteWidget : PlanWidget() {
     override fun onDeleted(context: Context, ids: IntArray) = ids.forEach { Repo.get(context).setWidgetNote(it, null) }
-}
-
-class TasksWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = Widgets.draw(context)
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = Widgets.draw(context)
 }
 
 /** A row of buttons (quick add, task, speak, note, event): nothing of the plan in it, so it is drawn once. */
@@ -132,15 +131,8 @@ class AddWidget : AppWidgetProvider() {
         manager.updateAppWidget(ids, v)
     }
 
-    // (the action only keeps the five pending intents apart: extras don't)
-    private fun adds(context: Context, what: String, page: String?): PendingIntent =
-        PendingIntent.getActivity(
-            context, 0,
-            Intent(context, MainActivity::class.java).setAction("com.athathin.plandeck.ADD_$what")
-                .putExtra(MainActivity.EXTRA_ADD, what).putExtra(MainActivity.EXTRA_PAGE, page)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+    private fun adds(context: Context, what: String, page: String?) =
+        Widgets.open(context, page, what, 0, action = "com.athathin.plandeck.ADD_$what")
 }
 
 /** A tapped widget row: ticks its task (and closes at once, unseen), or opens the app. */

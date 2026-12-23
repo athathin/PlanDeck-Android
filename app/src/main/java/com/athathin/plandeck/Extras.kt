@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.ContactsContract
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.athathin.plandeck.data.CalEvent
 import com.athathin.plandeck.data.Holidays
@@ -138,6 +139,7 @@ object Backups {
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun write(context: Context, name: String, text: String) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
@@ -150,6 +152,7 @@ object Backups {
     }
 
     /** Only the five newest weekly copies stay (only the app's own files are seen). */
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun prune(context: Context) {
         val resolver = context.contentResolver
         val ids = mutableListOf<Long>()
