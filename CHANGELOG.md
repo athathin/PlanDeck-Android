@@ -3,6 +3,12 @@
 What changed in each version of PlanDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › System).
 
+## 0.2.6 (23 Dec 2026)
+
+Fixed:
+- When the PC's address changes, the phone finds it again by itself, also when the PC is on this phone's own hotspot. Before, it had
+  to be paired again.
+
 ## 0.2.5 (23 Dec 2026)
 
 - **Add widget**: a row of buttons for the home screen: quick add, new task, speak, new note and new event. On Android 12 and
