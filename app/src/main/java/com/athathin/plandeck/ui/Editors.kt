@@ -57,13 +57,18 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -110,6 +115,25 @@ private fun EditorFrame(title: String, onClose: () -> Unit, onSave: (() -> Unit)
             }
         }
     }
+}
+
+/** While an editor is open, something else opening (a widget's button) saves it first. */
+@Composable
+private fun SaveWhenReplaced(vm: MainViewModel, save: () -> Unit) {
+    val latest by rememberUpdatedState(save)
+    DisposableEffect(Unit) {
+        val mine = { latest() }
+        vm.saveOpenEditor = mine
+        onDispose { if (vm.saveOpenEditor === mine) vm.saveOpenEditor = null }
+    }
+}
+
+/** The first field of something new: ready to type in, with the keyboard up. */
+@Composable
+private fun Modifier.typeAtOnce(isNew: Boolean): Modifier {
+    val focus = remember { FocusRequester() }
+    if (isNew) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    return focusRequester(focus)
 }
 
 /** A row that shows a setting and opens its choices. */
@@ -276,11 +300,12 @@ fun TaskEditor(vm: MainViewModel, plan: PlanAnswer, editing: Editing.Task) {
         close()
     }
 
+    SaveWhenReplaced(vm, ::save)
     EditorFrame(if (editing.isNew) "New task" else "Task", onClose = close, onSave = ::save, actions = {
         if (!editing.isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = Pd.Muted) }
     }) {
         OutlinedTextField(title, { title = it }, placeholder = { Text("Title") }, singleLine = false, textStyle = TextStyle(fontSize = 18.sp, color = Pd.Text),
-                          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), modifier = Modifier.fillMaxWidth())
+                          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), modifier = Modifier.fillMaxWidth().typeAtOnce(editing.isNew))
         // steps
         for ((i, step) in steps.withIndex()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -392,11 +417,12 @@ fun EventEditor(vm: MainViewModel, editing: Editing.Event) {
         close()
     }
 
+    SaveWhenReplaced(vm, ::save)
     EditorFrame(if (editing.isNew) "New event" else "Event", onClose = close, onSave = ::save, actions = {
         if (!editing.isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = Pd.Muted) }
     }) {
         OutlinedTextField(title, { title = it }, placeholder = { Text("Title") }, textStyle = TextStyle(fontSize = 18.sp, color = Pd.Text),
-                          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), modifier = Modifier.fillMaxWidth())
+                          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), modifier = Modifier.fillMaxWidth().typeAtOnce(editing.isNew))
         if (repeating) Text("Changes apply to every time it repeats.", color = Pd.Muted, fontSize = 12.5.sp, modifier = Modifier.padding(top = 6.dp, start = 4.dp))
         Spacer(Modifier.height(8.dp))
         SwitchRow("All day", allDay) {
@@ -507,14 +533,15 @@ private fun checklistEdit(old: TextFieldValue, new: TextFieldValue): TextFieldVa
 fun NoteEditor(vm: MainViewModel, editing: Editing.NoteText) {
     val original = editing.note
     var value by remember { mutableStateOf(TextFieldValue(original.text)) }
-    val text = value.text
     var color by remember { mutableStateOf(original.color) }
     var pinned by remember { mutableStateOf(original.pinned) }
     var colors by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     // closing saves (as on the PC, notes have no Save button); an empty new note is dropped
+    // (the text is read here, not above: Compose keeps the first ::close it gets, which would save the text the note opened with)
     fun close() {
+        val text = value.text
         val changed = text != original.text || color != original.color || pinned != original.pinned
         if (editing.isNew && text.isBlank()) Unit
         else if (changed) vm.saveNote(original.copy(text = text.trimEnd(), color = color, pinned = pinned,
@@ -522,6 +549,7 @@ fun NoteEditor(vm: MainViewModel, editing: Editing.NoteText) {
         vm.editing = null
     }
 
+    SaveWhenReplaced(vm, ::close)
     Dialog(onDismissRequest = ::close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BackHandler(onBack = ::close)
         Surface(color = Palette.tintColor(color), modifier = Modifier.fillMaxSize()) {
@@ -558,7 +586,7 @@ fun NoteEditor(vm: MainViewModel, editing: Editing.NoteText) {
                     colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                                                       focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                                                       cursorColor = Palette.strongColor(color)),
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp).typeAtOnce(editing.isNew),
                 )
             }
         }

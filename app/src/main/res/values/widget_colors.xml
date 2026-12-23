@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the Add widget: the phone's own (wallpaper) colors on Android 12+, greys before -->
+<resources>
+    <color name="add_widget_background">#FF303030</color>
+    <color name="add_widget_button">#FF474747</color>
+    <color name="add_widget_icon">#FFE2E2E2</color>
+    <color name="add_widget_main">#FFE2E2E2</color>
+    <color name="add_widget_main_icon">#FF303030</color>
+</resources>

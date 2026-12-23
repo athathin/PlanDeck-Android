@@ -3,6 +3,8 @@
     <string name="today_widget_description">Today\'s events and tasks</string>
     <string name="tasks_widget_description">Your open tasks, ticked off right here</string>
     <string name="note_widget_description">One note; tick its checklist right there</string>
+    <string name="add_widget_description">Add a task, note or event, typed or spoken</string>
+    <string name="add_widget_speak">Speak</string>
     <string name="shortcut_quick">Quick add</string>
     <string name="shortcut_task">New task</string>
     <string name="shortcut_event">New event</string>

@@ -3,6 +3,18 @@
 What changed in each version of PlanDeck. The newest version is always on the
 [releases page](https://github.com/athathin/PlanDeck-Android/releases/latest), and PlanDeck installs it by itself (Settings › System).
 
+## 0.2.5 (23 Dec 2026)
+
+- **Add widget**: a row of buttons for the home screen: quick add, new task, speak, new note and new event. On Android 12 and
+  later it takes the colors of your wallpaper.
+- A new task, event or note opens with the keyboard up, ready to type.
+
+Fixed:
+- Leaving a note with the phone's Back button or gesture lost what was typed since it was opened; it is saved now.
+- Opening something new from a widget or shortcut while a note, task or event was open could mix up the two: the open one is
+  now saved first.
+- Reopening the app from the recent apps no longer repeats the shortcut or widget button that first opened it.
+
 ## 0.2.4 (22 Dec 2026)
 
 Changed:

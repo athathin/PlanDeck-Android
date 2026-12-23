@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a row of buttons, each opens the app adding something (also the picker's preview) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/add_widget_background"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <ImageView
+        android:id="@+id/add_quick"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/add_widget_main"
+        android:contentDescription="@string/shortcut_quick"
+        android:scaleType="center"
+        android:src="@drawable/add_widget_quick" />
+
+    <ImageView
+        android:id="@+id/add_task"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:background="@drawable/add_widget_button"
+        android:contentDescription="@string/shortcut_task"
+        android:scaleType="center"
+        android:src="@drawable/add_widget_task" />
+
+    <ImageView
+        android:id="@+id/add_speak"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:background="@drawable/add_widget_button"
+        android:contentDescription="@string/add_widget_speak"
+        android:scaleType="center"
+        android:src="@drawable/add_widget_speak" />
+
+    <ImageView
+        android:id="@+id/add_note"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:background="@drawable/add_widget_button"
+        android:contentDescription="@string/shortcut_note"
+        android:scaleType="center"
+        android:src="@drawable/add_widget_note" />
+
+    <ImageView
+        android:id="@+id/add_event"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:background="@drawable/add_widget_button"
+        android:contentDescription="@string/shortcut_event"
+        android:scaleType="center"
+        android:src="@drawable/add_widget_event" />
+</LinearLayout>

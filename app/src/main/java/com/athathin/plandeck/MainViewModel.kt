@@ -63,6 +63,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     var page by mutableStateOf(Page.Today)
     var editing by mutableStateOf<Editing?>(null)
+    /** Saves what the open editor has (set by the editor while it is open). */
+    var saveOpenEditor: (() -> Unit)? = null
     var showSettings by mutableStateOf(false)
     /** "Connect to a PC" is open. */
     var showPairing by mutableStateOf(false)

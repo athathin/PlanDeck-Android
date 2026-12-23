@@ -81,7 +81,8 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) handle(intent)
+        // (reopened from the recent apps, the old intent comes again: it was handled then)
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) handle(intent)
         Look.init(this)
         Updates.init(this, "PlanDeck", selfUpdate = true) { UpdateColors(Pd.Background, Pd.Panel, Pd.Line, Pd.Text, Pd.Muted, Pd.Accent) }
         setContent {
@@ -147,6 +148,14 @@ class MainActivity : FragmentActivity() {
             vm.pairWithLink(data.toString())
             return
         }
+        // what is open is kept before something else takes its place
+        if (intent.hasExtra(EXTRA_ADD) || intent.hasExtra(EXTRA_OPEN)) {
+            vm.saveOpenEditor?.invoke()
+            vm.editing = null
+            vm.quickAdd = null
+            vm.showSearch = false
+            vm.showSettings = false
+        }
         when (intent.getStringExtra(EXTRA_PAGE)) {
             "today" -> vm.page = Page.Today
             "calendar" -> vm.page = Page.Calendar
@@ -159,6 +168,7 @@ class MainActivity : FragmentActivity() {
             "event" -> vm.editing = Editing.Event(newEvent(LocalDate.now()), isNew = true)
             "note" -> vm.editing = Editing.NoteText(Note(), isNew = true)
             "quick" -> vm.quickAdd = ""
+            "speak" -> { vm.quickAdd = ""; listen() }
             "search" -> vm.showSearch = true
         }
         intent.getStringExtra(EXTRA_OPEN)?.let { id ->

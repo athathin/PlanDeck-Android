@@ -120,6 +120,29 @@ class TasksWidget : AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = Widgets.draw(context)
 }
 
+/** A row of buttons (quick add, task, speak, note, event): nothing of the plan in it, so it is drawn once. */
+class AddWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val v = RemoteViews(context.packageName, R.layout.add_widget)
+        v.setOnClickPendingIntent(R.id.add_quick, adds(context, "quick", null))
+        v.setOnClickPendingIntent(R.id.add_task, adds(context, "task", "tasks"))
+        v.setOnClickPendingIntent(R.id.add_speak, adds(context, "speak", null))
+        v.setOnClickPendingIntent(R.id.add_note, adds(context, "note", "notes"))
+        v.setOnClickPendingIntent(R.id.add_event, adds(context, "event", "calendar"))
+        manager.updateAppWidget(ids, v)
+    }
+
+    // (the action only keeps the five pending intents apart: extras don't)
+    private fun adds(context: Context, what: String, page: String?): PendingIntent =
+        PendingIntent.getActivity(
+            context, 0,
+            Intent(context, MainActivity::class.java).setAction("com.athathin.plandeck.ADD_$what")
+                .putExtra(MainActivity.EXTRA_ADD, what).putExtra(MainActivity.EXTRA_PAGE, page)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+}
+
 /** A tapped widget row: ticks its task (and closes at once, unseen), or opens the app. */
 class RowActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

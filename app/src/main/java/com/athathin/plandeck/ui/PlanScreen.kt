@@ -107,11 +107,15 @@ fun PlanScreen(vm: MainViewModel) {
         }
     }
 
-    when (val e = vm.editing) {
-        is Editing.Task -> TaskEditor(vm, plan, e)
-        is Editing.Event -> EventEditor(vm, e)
-        is Editing.NoteText -> NoteEditor(vm, e)
-        null -> {}
+    // keyed: one editor straight after another (from a widget) starts with its own text, not the last one's
+    val editing = vm.editing
+    key(editing) {
+        when (editing) {
+            is Editing.Task -> TaskEditor(vm, plan, editing)
+            is Editing.Event -> EventEditor(vm, editing)
+            is Editing.NoteText -> NoteEditor(vm, editing)
+            null -> {}
+        }
     }
     // Settings over the whole app (taps don't go through), with the messages at the bottom shown there too
     if (vm.showSettings) Box(Modifier.fillMaxSize().background(Pd.Background).clickable(interactionSource = null, indication = null) {}
